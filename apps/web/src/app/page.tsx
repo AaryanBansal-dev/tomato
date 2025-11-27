@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
 import { 
   ShoppingBag, Clock, Star, MapPin, Menu, X, ChevronRight,
   Flame, UtensilsCrossed, Truck, Heart, CheckCircle2, Zap,
@@ -119,8 +120,8 @@ const Hero3D = () => {
 
     // Load GLTF Model
     const loader = new THREE.GLTFLoader();
-    // Using a high-quality burger model from pmndrs/drei-assets
-    const modelUrl = 'https://cdn.jsdelivr.net/gh/pmndrs/drei-assets@456060a26bbeb8fdf9d32c92d343eb36324bd13a/burger/burger.glb';
+    // Using a realistic burger model
+    const modelUrl = '/model.gltf';
 
     loader.load(
         modelUrl,
@@ -130,8 +131,8 @@ const Hero3D = () => {
             const box = new THREE.Box3().setFromObject(model);
             const center = box.getCenter(new THREE.Vector3());
             model.position.sub(center); 
-            model.position.y += 0.5; // Adjusted for this specific model
-            model.scale.setScalar(2.5); // Adjusted scale for this specific model
+            model.position.y += 0; // Adjusted for this specific model
+            model.scale.setScalar(0.4); // Adjusted scale for this specific model
             model.traverse((child) => {
                 if (child.isMesh) {
                     child.castShadow = true;
@@ -396,6 +397,11 @@ const App = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
+  const [email, setEmail] = useState('');
+  const [cart, setCart] = useState<Array<{ name: string; price: string }>>([]);
+  const router = useRouter();
+
+  const slugify = (s: string) => s.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9\-]/g, '');
 
   useEffect(() => {
     const handleScroll = () => {
@@ -404,6 +410,113 @@ const App = () => {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  // Navigation handlers (wired to router or to-page scrolling)
+  const handleSignIn = () => {
+    router.push('/login');
+  };
+
+  const handleGetApp = () => {
+    const el = document.getElementById('get-app');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    router.push('/download');
+  };
+
+  const handleOrderNow = () => {
+    const menuSection = document.getElementById('menu');
+    menuSection?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handleViewMenu = () => {
+    const menuSection = document.getElementById('menu');
+    menuSection?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handleClaimOffer = () => {
+    const offers = document.getElementById('offers');
+    if (offers) {
+      offers.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    router.push('/offers');
+  };
+
+  const handleStartTrial = () => {
+    const offers = document.getElementById('offers');
+    if (offers) {
+      offers.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    router.push('/offers');
+  };
+
+  const handleCategoryClick = (category: string) => {
+    router.push(`/search?category=${encodeURIComponent(category)}`);
+  };
+
+  const handleRestaurantClick = (restaurantName: string) => {
+    const slug = slugify(restaurantName);
+    router.push(`/restaurants/${slug}`);
+  };
+
+  const handleAddToCart = (dishName: string, price: string) => {
+    setCart((prev) => [...prev, { name: dishName, price }]);
+    // Non-blocking confirmation
+    console.info(`${dishName} added to cart`);
+  };
+
+  const handlePartnerSignup = () => {
+    router.push('/partners/signup');
+  };
+
+  const handleSeeAllCategories = () => {
+    router.push('/categories');
+  };
+
+  const handleSubscribe = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!email) {
+      alert('Please enter an email address');
+      return;
+    }
+    try {
+      // Try posting to a subscription API if available
+      await fetch('/api/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      });
+      alert(`Successfully subscribed with ${email}!`);
+      setEmail('');
+    } catch (err) {
+      console.error(err);
+      alert('Subscription failed — please try again later.');
+    }
+  };
+
+  const handleAppStoreClick = () => {
+    window.open('https://apps.apple.com', '_blank');
+  };
+
+  const handleGooglePlayClick = () => {
+    window.open('https://play.google.com', '_blank');
+  };
+
+  const handleSocialMediaClick = (network = 'twitter') => {
+    const urls: Record<string, string> = {
+      twitter: 'https://twitter.com',
+      instagram: 'https://instagram.com',
+      facebook: 'https://facebook.com'
+    };
+    window.open(urls[network] || urls.twitter, '_blank');
+  };
+
+  const handleLogoClick = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
     <div suppressHydrationWarning className="min-h-screen bg-[#FDFDFD] font-sans text-slate-900 selection:bg-red-500 selection:text-white overflow-x-hidden relative">
@@ -421,7 +534,7 @@ const App = () => {
       {/* Navigation */}
       <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? 'bg-white/80 backdrop-blur-xl shadow-lg shadow-slate-200/5 py-3' : 'bg-transparent py-6'}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center">
-          <div className="flex items-center gap-3 cursor-pointer group">
+          <div className="flex items-center gap-3 cursor-pointer group" onClick={handleLogoClick}>
             <div className="relative">
                 <div className="absolute inset-0 bg-red-500 rounded-xl blur opacity-20 group-hover:opacity-40 transition-opacity duration-300"></div>
                 <div className="bg-gradient-to-br from-red-600 to-red-500 text-white p-2.5 rounded-xl shadow-lg relative z-10 transition-transform duration-300 group-hover:-translate-y-0.5">
@@ -441,8 +554,8 @@ const App = () => {
           </div>
 
           <div className="hidden md:flex items-center space-x-5">
-            <button className="text-slate-600 font-medium hover:text-red-600 transition-colors text-sm">Sign in</button>
-            <button className="bg-slate-900 hover:bg-slate-800 text-white px-6 py-2.5 rounded-full text-sm font-bold transition-all duration-300 shadow-xl hover:shadow-slate-900/20 hover:-translate-y-0.5 active:translate-y-0">
+            <button onClick={handleSignIn} className="text-slate-600 font-medium hover:text-red-600 transition-colors text-sm">Sign in</button>
+            <button onClick={handleGetApp} className="bg-slate-900 hover:bg-slate-800 text-white px-6 py-2.5 rounded-full text-sm font-bold transition-all duration-300 shadow-xl hover:shadow-slate-900/20 hover:-translate-y-0.5 active:translate-y-0">
               Get App
             </button>
           </div>
@@ -481,7 +594,7 @@ const App = () => {
         </div>
 
         <h1 className="text-6xl md:text-8xl font-black text-slate-900 tracking-tighter leading-[0.95] mb-8 max-w-5xl z-30 relative drop-shadow-sm selection:bg-orange-200">
-          Taste the <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-600 via-orange-500 to-red-600 animate-gradient-x inline-block cursor-default">Future</span>
+          Taste the <span className="text-transparent bg-clip-text bg-linear-to-r from-red-600 via-orange-500 to-red-600 animate-gradient-x inline-block cursor-default">Future</span>
           <br className="hidden md:block" />
           <span className="text-5xl md:text-7xl font-extrabold text-slate-800">of Food Delivery.</span>
         </h1>
@@ -492,13 +605,13 @@ const App = () => {
         </p>
 
         <div className="flex flex-col sm:flex-row items-center gap-6 z-30 relative">
-          <button className="group relative bg-red-600 text-white px-10 py-5 rounded-full text-xl font-bold shadow-2xl shadow-red-500/30 overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-red-500/50">
-             <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:animate-shimmer"></div>
+          <button onClick={handleOrderNow} className="group relative bg-red-600 text-white px-10 py-5 rounded-full text-xl font-bold shadow-2xl shadow-red-500/30 overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-red-500/50">
+             <div className="absolute inset-0 w-full h-full bg-linear-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:animate-shimmer"></div>
              <span className="relative flex items-center gap-3">
                Order Now <ChevronRight size={24} className="group-hover:translate-x-1 transition-transform" />
              </span>
           </button>
-          <button className="group bg-white/50 backdrop-blur-sm hover:bg-white text-slate-700 border border-slate-200 px-10 py-5 rounded-full text-xl font-bold shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1 hover:border-red-100">
+          <button onClick={handleViewMenu} className="group bg-white/50 backdrop-blur-sm hover:bg-white text-slate-700 border border-slate-200 px-10 py-5 rounded-full text-xl font-bold shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1 hover:border-red-100">
             View Menu
           </button>
         </div>
@@ -527,21 +640,21 @@ const App = () => {
       {/* NEW: Special Offers Banner */}
       <section id="offers" className="max-w-7xl mx-auto px-4 mb-24 relative z-20">
          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-             <div className="bg-gradient-to-br from-red-500 to-red-600 rounded-[2.5rem] p-10 text-white relative overflow-hidden group hover:-translate-y-2 transition-transform duration-500 shadow-2xl shadow-red-500/20">
+             <div className="bg-linear-to-br from-red-500 to-red-600 rounded-[2.5rem] p-10 text-white relative overflow-hidden group hover:-translate-y-2 transition-transform duration-500 shadow-2xl shadow-red-500/20">
                  <div className="absolute -right-10 -top-10 w-48 h-48 bg-white/10 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-700"></div>
                  <span className="bg-white/20 backdrop-blur-sm text-white px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-4 inline-block">Limited Time</span>
                  <h3 className="text-4xl font-black mb-2">50% OFF</h3>
                  <p className="text-red-100 font-medium text-lg mb-8 max-w-xs">On your first order from any gourmet restaurant.</p>
-                 <button className="bg-white text-red-600 px-6 py-3 rounded-xl font-bold text-sm shadow-lg hover:bg-red-50 transition-colors flex items-center gap-2">
+                 <button onClick={handleClaimOffer} className="bg-white text-red-600 px-6 py-3 rounded-xl font-bold text-sm shadow-lg hover:bg-red-50 transition-colors flex items-center gap-2">
                     Claim Offer <ArrowRight size={16}/>
                  </button>
              </div>
-             <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-[2.5rem] p-10 text-white relative overflow-hidden group hover:-translate-y-2 transition-transform duration-500 shadow-2xl shadow-slate-900/20">
+             <div className="bg-linear-to-br from-slate-900 to-slate-800 rounded-[2.5rem] p-10 text-white relative overflow-hidden group hover:-translate-y-2 transition-transform duration-500 shadow-2xl shadow-slate-900/20">
                  <div className="absolute -right-10 -bottom-10 w-48 h-48 bg-orange-500/20 rounded-full blur-2xl group-hover:scale-150 transition-transform duration-700"></div>
                  <span className="bg-orange-500/20 text-orange-300 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-4 inline-block">Free Delivery</span>
                  <h3 className="text-4xl font-black mb-2">Zero Fees</h3>
                  <p className="text-slate-400 font-medium text-lg mb-8 max-w-xs">Unlimited free delivery for the first month.</p>
-                 <button className="bg-orange-500 text-white px-6 py-3 rounded-xl font-bold text-sm shadow-lg hover:bg-orange-600 transition-colors flex items-center gap-2">
+                 <button onClick={handleStartTrial} className="bg-orange-500 text-white px-6 py-3 rounded-xl font-bold text-sm shadow-lg hover:bg-orange-600 transition-colors flex items-center gap-2">
                     Start Trial <ArrowRight size={16}/>
                  </button>
              </div>
@@ -555,7 +668,7 @@ const App = () => {
             <span className="px-4 py-1.5 rounded-full bg-red-50 border border-red-100 text-red-600 text-xs font-bold mb-4 inline-block tracking-widest uppercase">Categories</span>
             <h2 className="text-4xl font-extrabold text-slate-900 mb-2">Eat what makes you <span className="text-red-500 italic font-serif">happy</span></h2>
           </div>
-          <a href="#" className="hidden md:flex items-center text-slate-400 font-bold hover:text-red-600 transition-colors gap-2 group">
+          <a href="#" onClick={(e) => { e.preventDefault(); handleSeeAllCategories(); }} className="hidden md:flex items-center text-slate-400 font-bold hover:text-red-600 transition-colors gap-2 group">
             See all categories <div className="bg-slate-100 p-2 rounded-full group-hover:bg-red-50 transition-colors"><ArrowRight size={16} /></div>
           </a>
         </div>
@@ -568,9 +681,9 @@ const App = () => {
             { name: "Dessert", img: "https://cdn-icons-png.flaticon.com/512/3143/3143657.png", bg: "hover:bg-pink-50/50" },
             { name: "Drinks", img: "https://cdn-icons-png.flaticon.com/512/2405/2405597.png", bg: "hover:bg-yellow-50/50" },
           ].map((cat, i) => (
-            <ProCard key={i} className={`rounded-[2rem] p-6 flex flex-col items-center justify-center gap-6 cursor-pointer bg-white shadow-sm ${cat.bg}`}>
+            <ProCard key={i} className={`rounded-4xl p-6 flex flex-col items-center justify-center gap-6 cursor-pointer bg-white shadow-sm ${cat.bg}`} onClick={() => handleCategoryClick(cat.name)}>
                <div className="relative group-hover:-translate-y-2 transition-transform duration-500">
-                   <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black/5 blur-xl rounded-full scale-75 opacity-0 group-hover:opacity-100 transition-opacity duration-500 translate-y-4"></div>
+                   <div className="absolute inset-0 bg-linear-to-b from-transparent to-black/5 blur-xl rounded-full scale-75 opacity-0 group-hover:opacity-100 transition-opacity duration-500 translate-y-4"></div>
                    <img src={cat.img} alt={cat.name} className="w-20 h-20 object-contain drop-shadow-md relative z-10" />
                </div>
                <span className="font-bold text-slate-700 text-lg group-hover:text-slate-900 transition-colors">{cat.name}</span>
@@ -591,8 +704,8 @@ const App = () => {
                 { name: "Sakura Sushi", rating: "4.8", time: "30-40 min", type: "Japanese", img: "https://images.unsplash.com/photo-1579871494447-9811cf80d66c?q=80&w=1000&auto=format&fit=crop" },
                 { name: "La Dolce Vita", rating: "4.7", time: "25-35 min", type: "Italian", img: "https://images.unsplash.com/photo-1626844131082-256783844137?q=80&w=1000&auto=format&fit=crop" },
             ].map((rest, i) => (
-                <div key={i} className="bg-white rounded-[2rem] p-4 shadow-sm hover:shadow-xl transition-all duration-500 group border border-slate-100 hover:-translate-y-2 cursor-pointer">
-                    <div className="h-48 rounded-[1.5rem] overflow-hidden relative mb-4">
+                <div key={i} onClick={() => handleRestaurantClick(rest.name)} className="bg-white rounded-4xl p-4 shadow-sm hover:shadow-xl transition-all duration-500 group border border-slate-100 hover:-translate-y-2 cursor-pointer">
+                    <div className="h-48 rounded-3xl overflow-hidden relative mb-4">
                         <img src={rest.img} alt={rest.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"/>
                         <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-md px-2 py-1 rounded-lg text-xs font-bold flex items-center gap-1">
                             <Star size={12} className="fill-yellow-400 text-yellow-400"/> {rest.rating}
@@ -621,10 +734,10 @@ const App = () => {
                     { name: "Double Smash", price: "$16.00", cal: "800 cal", img: "🍔" },
                     { name: "Poke Bowl", price: "$18.50", cal: "400 cal", img: "🥗" }
                 ].map((dish, i) => (
-                    <div key={i} className="bg-white p-6 rounded-[2rem] flex flex-col gap-4 border border-slate-100 hover:border-red-200 transition-colors group">
+                    <div key={i} className="bg-white p-6 rounded-4xl flex flex-col gap-4 border border-slate-100 hover:border-red-200 transition-colors group">
                         <div className="flex justify-between items-start">
                             <span className="text-4xl bg-slate-50 w-16 h-16 rounded-2xl flex items-center justify-center">{dish.img}</span>
-                            <button className="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-slate-400 hover:bg-red-500 hover:text-white hover:border-red-500 transition-all">
+                            <button onClick={() => handleAddToCart(dish.name, dish.price)} className="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-slate-400 hover:bg-red-500 hover:text-white hover:border-red-500 transition-all">
                                 <Plus size={16}/>
                             </button>
                         </div>
@@ -650,7 +763,7 @@ const App = () => {
              <div className="lg:w-1/2 space-y-12">
                  <div>
                     <span className="text-red-400 font-bold tracking-widest text-xs uppercase mb-4 block">Technology</span>
-                    <h2 className="text-5xl md:text-6xl font-black text-white mb-6 leading-tight">Solve your hunger <br/>with <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-400 to-orange-400">precision.</span></h2>
+                    <h2 className="text-5xl md:text-6xl font-black text-white mb-6 leading-tight">Solve your hunger <br/>with <span className="text-transparent bg-clip-text bg-linear-to-r from-red-400 to-orange-400">precision.</span></h2>
                     <p className="text-slate-400 text-lg leading-relaxed max-w-lg">Our neural engine learns your taste buds to suggest the perfect meal before you even know you're hungry.</p>
                  </div>
                  <div className="space-y-8">
@@ -672,7 +785,7 @@ const App = () => {
                  </div>
              </div>
              <div className="lg:w-1/2 flex justify-center perspective-1000">
-                  <div className="relative w-[320px] h-[640px] bg-slate-900 rounded-[3rem] shadow-[0_50px_100px_-20px_rgba(0,0,0,0.5)] border-[8px] border-slate-800 ring-1 ring-white/20 transform rotate-y-[-10deg] hover:rotate-y-0 transition-transform duration-700 ease-out-expo overflow-hidden">
+                  <div className="relative w-[320px] h-[640px] bg-slate-900 rounded-[3rem] shadow-[0_50px_100px_-20px_rgba(0,0,0,0.5)] border-8 border-slate-800 ring-1 ring-white/20 transform rotate-y-[-10deg] hover:rotate-y-0 transition-transform duration-700 ease-out-expo overflow-hidden">
                       <div className="absolute top-0 inset-x-0 h-8 bg-slate-900 z-50 flex justify-center"><div className="w-24 h-6 bg-black rounded-b-xl"></div></div>
                       <PhoneScreen />
                       <div className="absolute inset-0 pointer-events-none rounded-[2.5rem] shadow-inner ring-1 ring-white/10 z-50"></div>
@@ -684,16 +797,16 @@ const App = () => {
       </section>
       
       {/* NEW: Mobile App Promo (Explicit) */}
-      <section className="bg-red-600 py-16">
+      <section id="get-app" className="bg-red-600 py-16">
           <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-10">
               <div className="text-white text-center md:text-left">
                   <h3 className="text-3xl font-black mb-4">Get the full experience</h3>
                   <p className="text-red-100 max-w-md mb-8">Download the Tomato app for exclusive mobile-only offers and real-time tracking.</p>
                   <div className="flex gap-4 justify-center md:justify-start">
-                      <button className="bg-black text-white px-5 py-3 rounded-xl font-bold text-sm hover:scale-105 transition-transform flex items-center gap-2">
+                      <button onClick={handleAppStoreClick} className="bg-black text-white px-5 py-3 rounded-xl font-bold text-sm hover:scale-105 transition-transform flex items-center gap-2">
                         <Smartphone size={18}/> App Store
                       </button>
-                      <button className="bg-black text-white px-5 py-3 rounded-xl font-bold text-sm hover:scale-105 transition-transform flex items-center gap-2">
+                      <button onClick={handleGooglePlayClick} className="bg-black text-white px-5 py-3 rounded-xl font-bold text-sm hover:scale-105 transition-transform flex items-center gap-2">
                          <div className="rotate-90"><ChevronRight size={18}/></div> Google Play
                       </button>
                   </div>
@@ -777,7 +890,7 @@ const App = () => {
                    <span className="text-red-500 font-bold uppercase tracking-widest text-xs mb-2 block">For Business</span>
                    <h2 className="text-4xl md:text-5xl font-black text-white mb-6">Grow your brand with Tomato.</h2>
                    <p className="text-slate-400 text-lg mb-8">Access millions of new customers and powerful tools to manage your deliveries.</p>
-                   <button className="bg-white text-slate-900 px-8 py-4 rounded-full font-bold hover:bg-red-500 hover:text-white transition-all flex items-center gap-2">
+                   <button onClick={handlePartnerSignup} className="bg-white text-slate-900 px-8 py-4 rounded-full font-bold hover:bg-red-500 hover:text-white transition-all flex items-center gap-2">
                        <Store size={20}/> Partner Signup
                    </button>
                </div>
@@ -831,10 +944,16 @@ const App = () => {
               </div>
               <h2 className="text-3xl font-black text-slate-900 mb-4">Delicious updates in your inbox</h2>
               <p className="text-slate-500 mb-8">Subscribe to get special offers, free giveaways, and once-in-a-lifetime deals.</p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center max-w-lg mx-auto">
-                  <input type="email" placeholder="Enter your email" className="flex-1 px-6 py-4 rounded-xl border border-red-200 focus:outline-none focus:ring-2 focus:ring-red-500 bg-white" />
-                  <button className="bg-red-600 text-white px-8 py-4 rounded-xl font-bold hover:bg-red-700 transition-colors">Subscribe</button>
-              </div>
+              <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-4 justify-center max-w-lg mx-auto">
+                  <input 
+                    type="email" 
+                    placeholder="Enter your email" 
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="flex-1 px-6 py-4 rounded-xl border border-red-200 focus:outline-none focus:ring-2 focus:ring-red-500 bg-white" 
+                  />
+                  <button type="submit" className="bg-red-600 text-white px-8 py-4 rounded-xl font-bold hover:bg-red-700 transition-colors">Subscribe</button>
+              </form>
           </div>
       </section>
 
@@ -842,7 +961,7 @@ const App = () => {
       <footer className="bg-white border-t border-slate-100 pt-24 pb-12">
          <div className="max-w-7xl mx-auto px-4 grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-12 mb-20">
             <div className="col-span-2 lg:col-span-2 space-y-6">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 cursor-pointer" onClick={handleLogoClick}>
                 <div className="bg-red-500 text-white p-2.5 rounded-xl shadow-lg shadow-red-500/30">
                   <UtensilsCrossed size={24} />
                 </div>
@@ -850,9 +969,9 @@ const App = () => {
               </div>
               <p className="text-slate-500 text-sm leading-relaxed max-w-xs">Delicious food, delivered with future-tech speed. The smartest way to eat.</p>
               <div className="flex gap-4">
-                 {[1,2,3].map(i => (
-                   <div key={i} className="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400 hover:bg-red-500 hover:text-white hover:border-red-500 transition-all cursor-pointer hover:-translate-y-1">
-                     <Star size={18} />
+                 {['twitter','instagram','facebook'].map((network, idx) => (
+                   <div key={network} onClick={() => handleSocialMediaClick(network)} className="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400 hover:bg-red-500 hover:text-white hover:border-red-500 transition-all cursor-pointer hover:-translate-y-1">
+                    <Star size={18} />
                    </div>
                  ))}
               </div>
@@ -860,33 +979,33 @@ const App = () => {
             <div>
                <h4 className="font-bold text-slate-900 mb-6">Company</h4>
                <ul className="space-y-4 text-sm text-slate-500 font-medium">
-                  <li><a href="#" className="hover:text-red-600 transition-colors">About</a></li>
-                  <li><a href="#" className="hover:text-red-600 transition-colors">Careers</a></li>
-                  <li><a href="#" className="hover:text-red-600 transition-colors">Blog</a></li>
+                  <li><a href="#" onClick={(e) => {e.preventDefault(); window.location.href = '/about';}} className="hover:text-red-600 transition-colors">About</a></li>
+                  <li><a href="#" onClick={(e) => {e.preventDefault(); window.location.href = '/careers';}} className="hover:text-red-600 transition-colors">Careers</a></li>
+                  <li><a href="#" onClick={(e) => {e.preventDefault(); window.location.href = '/blog';}} className="hover:text-red-600 transition-colors">Blog</a></li>
                </ul>
             </div>
             <div>
                <h4 className="font-bold text-slate-900 mb-6">Product</h4>
                <ul className="space-y-4 text-sm text-slate-500 font-medium">
-                  <li><a href="#" className="hover:text-red-600 transition-colors">Menu</a></li>
-                  <li><a href="#" className="hover:text-red-600 transition-colors">Gold</a></li>
-                  <li><a href="#" className="hover:text-red-600 transition-colors">Partners</a></li>
+                  <li><a href="#menu" className="hover:text-red-600 transition-colors">Menu</a></li>
+                  <li><a href="#" onClick={(e) => {e.preventDefault(); window.location.href = '/gold';}} className="hover:text-red-600 transition-colors">Gold</a></li>
+                  <li><a href="#" onClick={(e) => {e.preventDefault(); window.location.href = '/partners';}} className="hover:text-red-600 transition-colors">Partners</a></li>
                </ul>
             </div>
             <div>
                <h4 className="font-bold text-slate-900 mb-6">Legal</h4>
                <ul className="space-y-4 text-sm text-slate-500 font-medium">
-                  <li><a href="#" className="hover:text-red-600 transition-colors">Terms</a></li>
-                  <li><a href="#" className="hover:text-red-600 transition-colors">Privacy</a></li>
-                  <li><a href="#" className="hover:text-red-600 transition-colors">Cookies</a></li>
+                  <li><a href="#" onClick={(e) => {e.preventDefault(); window.location.href = '/terms';}} className="hover:text-red-600 transition-colors">Terms</a></li>
+                  <li><a href="#" onClick={(e) => {e.preventDefault(); window.location.href = '/privacy';}} className="hover:text-red-600 transition-colors">Privacy</a></li>
+                  <li><a href="#" onClick={(e) => {e.preventDefault(); window.location.href = '/cookies';}} className="hover:text-red-600 transition-colors">Cookies</a></li>
                </ul>
             </div>
          </div>
          <div className="max-w-7xl mx-auto px-4 pt-8 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-slate-400 font-medium">
             <p>© 2024 Tomato Technologies Inc.</p>
             <div className="flex gap-8">
-               <a href="#" className="hover:text-slate-600">Privacy Policy</a>
-               <a href="#" className="hover:text-slate-600">Terms of Service</a>
+               <a href="#" onClick={(e) => {e.preventDefault(); window.location.href = '/privacy';}} className="hover:text-slate-600">Privacy Policy</a>
+               <a href="#" onClick={(e) => {e.preventDefault(); window.location.href = '/terms';}} className="hover:text-slate-600">Terms of Service</a>
             </div>
          </div>
       </footer>
