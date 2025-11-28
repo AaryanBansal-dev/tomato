@@ -13,20 +13,20 @@ import {
 const useThreeHelpers = () => {
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
-    if (window.THREE && window.THREE.GLTFLoader && window.THREE.OrbitControls && window.THREE.RGBELoader) {
+    if ((window as any).THREE && (window as any).THREE.GLTFLoader && (window as any).THREE.OrbitControls && (window as any).THREE.RGBELoader) {
       setLoaded(true);
       return;
     }
 
-    const loadScript = (src) => {
+    const loadScript = (src: string) => {
       return new Promise((resolve, reject) => {
         if (document.querySelector(`script[src="${src}"]`)) {
-          resolve();
+          resolve(undefined);
           return;
         }
         const script = document.createElement('script');
         script.src = src;
-        script.onload = resolve;
+        script.onload = () => resolve(undefined);
         script.onerror = reject;
         document.head.appendChild(script);
       });
@@ -54,9 +54,9 @@ const Hero3D = () => {
   useEffect(() => {
     if (!threeLoaded || !mountRef.current) return;
 
-    const THREE = window.THREE;
-    const width = mountRef.current.clientWidth;
-    const height = mountRef.current.clientHeight;
+    const THREE = (window as any).THREE;
+    const width = (mountRef.current as any).clientWidth;
+    const height = (mountRef.current as any).clientHeight;
     
     // Scene & Camera
     const scene = new THREE.Scene();
@@ -72,7 +72,7 @@ const Hero3D = () => {
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.0; 
-    mountRef.current.appendChild(renderer.domElement);
+    (mountRef.current as any).appendChild(renderer.domElement);
 
     // Controls
     const controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -91,7 +91,7 @@ const Hero3D = () => {
     // FIXED: Used jsDelivr for reliable CDN access to avoid loading errors
     new THREE.RGBELoader()
         .setDataType(THREE.UnsignedByteType)
-        .load('https://cdn.jsdelivr.net/gh/krisztianorban/public-models@main/shanghai_bund_1k.hdr', (texture) => {
+        .load('https://cdn.jsdelivr.net/gh/krisztianorban/public-models@main/shanghai_bund_1k.hdr', (texture: any) => {
             const envMap = pmremGenerator.fromEquirectangular(texture).texture;
             scene.environment = envMap;
             texture.dispose();
@@ -125,15 +125,15 @@ const Hero3D = () => {
 
     loader.load(
         modelUrl,
-        (gltf) => {
+        (gltf: any) => {
             const model = gltf.scene;
-            modelRef.current = model;
+            (modelRef as any).current = model;
             const box = new THREE.Box3().setFromObject(model);
             const center = box.getCenter(new THREE.Vector3());
             model.position.sub(center); 
             model.position.y += 0; // Adjusted for this specific model
             model.scale.setScalar(0.4); // Adjusted scale for this specific model
-            model.traverse((child) => {
+            model.traverse((child: any) => {
                 if (child.isMesh) {
                     child.castShadow = true;
                     child.receiveShadow = true;
@@ -253,8 +253,8 @@ const Hero3D = () => {
     const animate = () => {
       requestAnimationFrame(animate);
       controls.update();
-      if (modelRef.current) {
-          modelRef.current.position.y = Math.sin(Date.now() * 0.001) * 0.05 + 0.2;
+      if ((modelRef as any).current) {
+          (modelRef as any).current.position.y = Math.sin(Date.now() * 0.001) * 0.05 + 0.2;
       }
       renderer.render(scene, camera);
     };
@@ -262,8 +262,8 @@ const Hero3D = () => {
     
     const handleResize = () => {
         if (!mountRef.current) return;
-        const w = mountRef.current.clientWidth;
-        const h = mountRef.current.clientHeight;
+        const w = (mountRef.current as any).clientWidth;
+        const h = (mountRef.current as any).clientHeight;
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
@@ -274,7 +274,7 @@ const Hero3D = () => {
     return () => {
       window.removeEventListener('resize', handleResize);
       if (mountRef.current && renderer.domElement) {
-        mountRef.current.removeChild(renderer.domElement);
+        (mountRef.current as any).removeChild(renderer.domElement);
       }
       controls.dispose();
     };
@@ -355,7 +355,7 @@ const PhoneScreen = () => {
 };
 
 // --- Component: Professional Card ---
-const ProCard = ({ children, className, onClick }) => {
+const ProCard = ({ children, className, onClick }: any) => {
     return (
         <div 
             onClick={onClick}
@@ -372,7 +372,7 @@ const ProCard = ({ children, className, onClick }) => {
 };
 
 // --- Component: FAQ Item ---
-const FAQItem = ({ question, answer, isOpen, toggle }) => {
+const FAQItem = ({ question, answer, isOpen, toggle }: any) => {
     return (
         <div className="border-b border-slate-100 last:border-0">
             <button 
@@ -413,7 +413,7 @@ const App = () => {
 
   // Navigation handlers (wired to router or to-page scrolling)
   const handleSignIn = () => {
-    router.push('/login');
+    (router as any).push('/login');
   };
 
   const handleGetApp = () => {
@@ -422,7 +422,7 @@ const App = () => {
       el.scrollIntoView({ behavior: 'smooth' });
       return;
     }
-    router.push('/download');
+    (router as any).push('/download');
   };
 
   const handleOrderNow = () => {
@@ -441,7 +441,7 @@ const App = () => {
       offers.scrollIntoView({ behavior: 'smooth' });
       return;
     }
-    router.push('/offers');
+    (router as any).push('/offers');
   };
 
   const handleStartTrial = () => {
@@ -450,16 +450,16 @@ const App = () => {
       offers.scrollIntoView({ behavior: 'smooth' });
       return;
     }
-    router.push('/offers');
+    (router as any).push('/offers');
   };
 
   const handleCategoryClick = (category: string) => {
-    router.push(`/search?category=${encodeURIComponent(category)}`);
+    (router as any).push(`/search?category=${encodeURIComponent(category)}`);
   };
 
   const handleRestaurantClick = (restaurantName: string) => {
     const slug = slugify(restaurantName);
-    router.push(`/restaurants/${slug}`);
+    (router as any).push(`/restaurants/${slug}`);
   };
 
   const handleAddToCart = (dishName: string, price: string) => {
@@ -469,11 +469,11 @@ const App = () => {
   };
 
   const handlePartnerSignup = () => {
-    router.push('/partners/signup');
+    (router as any).push('/partners/signup');
   };
 
   const handleSeeAllCategories = () => {
-    router.push('/categories');
+    (router as any).push('/categories');
   };
 
   const handleSubscribe = async (e: React.FormEvent<HTMLFormElement>) => {

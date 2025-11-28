@@ -1,6 +1,7 @@
 "use client";
 
-import { SignInPage, Testimonial } from "@/components/ui/sign-in";
+import { SignInPage } from "@/components/ui/sign-in";
+import type { Testimonial } from "@/components/ui/sign-in";
 import { SignUpPage } from "@/components/ui/sign-up";
 import { authClient } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";

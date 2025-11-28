@@ -34,7 +34,7 @@ interface SignUpPageProps {
 // --- SUB-COMPONENTS ---
 
 const GlassInputWrapper = ({ children }: { children: React.ReactNode }) => (
-  <div className="rounded-2xl border border-border bg-foreground/5 backdrop-blur-sm transition-colors focus-within:border-violet-400/70 focus-within:bg-violet-500/10">
+  <div className="rounded-2xl border border-border bg-foreground/5 backdrop-blur-sm transition-colors focus-within:border-primary/70 focus-within:bg-primary/10">
     {children}
   </div>
 );
@@ -114,7 +114,7 @@ export const SignUpPage: React.FC<SignUpPageProps> = ({
 
               <div className="animate-element animate-delay-700 flex items-center gap-3">
                 <input type="checkbox" name="agreeToTerms" className="custom-checkbox" />
-                <span className="text-foreground/90 text-sm">I agree to the <a href="#" className="text-violet-400 hover:underline">Terms of Service</a> and <a href="#" className="text-violet-400 hover:underline">Privacy Policy</a></span>
+                <span className="text-foreground/90 text-sm">I agree to the <a href="#" className="text-primary hover:underline">Terms of Service</a> and <a href="#" className="text-primary hover:underline">Privacy Policy</a></span>
               </div>
 
               <button type="submit" className="animate-element animate-delay-800 w-full rounded-2xl bg-primary py-4 font-medium text-primary-foreground hover:bg-primary/90 transition-colors">
@@ -133,7 +133,7 @@ export const SignUpPage: React.FC<SignUpPageProps> = ({
             </button>
 
             <p className="animate-element animate-delay-1100 text-center text-sm text-muted-foreground">
-              Already have an account? <a href="#" onClick={(e) => { e.preventDefault(); onSignIn?.(); }} className="text-violet-400 hover:underline transition-colors">Sign In</a>
+              Already have an account? <a href="#" onClick={(e) => { e.preventDefault(); onSignIn?.(); }} className="text-primary hover:underline transition-colors">Sign In</a>
             </p>
           </div>
         </div>

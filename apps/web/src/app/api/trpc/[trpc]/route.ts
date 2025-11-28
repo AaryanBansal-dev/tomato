@@ -6,9 +6,9 @@ import { NextRequest } from "next/server";
 function handler(req: NextRequest) {
 	return fetchRequestHandler({
 		endpoint: "/api/trpc",
-		req,
+		req: req as any,
 		router: appRouter,
-		createContext: () => createContext(req),
+		createContext: () => createContext(req as any),
 	});
 }
 export { handler as GET, handler as POST };

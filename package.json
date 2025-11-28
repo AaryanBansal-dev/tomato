@@ -29,7 +29,10 @@
     "db:migrate": "turbo -F @tomato/db db:migrate"
   },
   "dependencies": {
+    "@trpc/client": "^11.7.2",
+    "@trpc/react-query": "^11.7.2",
     "dotenv": "^17.2.2",
+    "drizzle-orm": "^0.44.7",
     "zod": "^4.1.11"
   },
   "devDependencies": {
