@@ -17,12 +17,13 @@
     "typescript": "^5"
   },
   "dependencies": {
-    "@trpc/server": "catalog:",
-    "@trpc/client": "catalog:",
-    "next": "15.5.4",
-    "dotenv": "catalog:",
-    "zod": "^4.1.11",
+    "@google/generative-ai": "^0.24.1",
     "@tomato/auth": "workspace:*",
-    "@tomato/db": "workspace:*"
+    "@tomato/db": "workspace:*",
+    "@trpc/client": "catalog:",
+    "@trpc/server": "catalog:",
+    "dotenv": "catalog:",
+    "next": "15.5.4",
+    "zod": "^4.1.11"
   }
 }
