@@ -225,8 +225,8 @@ export default function OrdersPage() {
 							
 							{/* Action Buttons */}
 							<div className="mt-4 flex gap-2">
-							{["pending", "confirmed", "preparing", "ready", "out_for_delivery"].includes(order.status) && (
-								<Link href={`/tracking/${order.id}` as any} className="flex-1">
+								{["pending", "confirmed", "preparing", "ready", "out_for_delivery"].includes(order.status) && (
+									<Link href={`/tracking/${order.id}`} className="flex-1">
 										<button className="w-full flex items-center justify-center gap-2 bg-orange-500 text-white py-2 rounded-lg text-sm font-medium hover:bg-orange-600">
 											<MapPin size={14} />
 											Track Order
@@ -255,7 +255,7 @@ export default function OrdersPage() {
 							: `You don't have any ${filter} orders`
 						}
 					</p>
-					<Link href={"/food-order" as any}>
+					<Link href="/food-order">
 						<button className="bg-orange-500 text-white px-6 py-3 rounded-xl font-semibold hover:bg-orange-600 transition-colors">
 							Browse Menu
 						</button>

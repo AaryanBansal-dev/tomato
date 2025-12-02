@@ -1,5 +1,4 @@
 import { protectedProcedure, publicProcedure, router } from "../index";
-import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold } from "@google/generative-ai";
 import {
 	db,
 	user,
@@ -394,25 +393,25 @@ export const appRouter = router({
 			.innerJoin(dish, eq(cartItem.dishId, dish.id))
 			.where(eq(cartItem.cartId, userCart[0].id));
 
-		// Get restaurant info if cart has a restaurant
-		let restaurantInfo = null;
-		if (userCart[0].restaurantId) {
-			const restaurantData = await db
-				.select()
-				.from(restaurant)
-				.where(eq(restaurant.id, userCart[0].restaurantId))
-				.limit(1);
-			restaurantInfo = restaurantData[0] || null;
-		}
-
 		const cartTotal = items.reduce((sum, item) => {
 			const price = parseFloat(item.dish.price as string);
 			return sum + price * item.cartItem.quantity;
 		}, 0);
 
+		// Get restaurant if cart has one
+		let restaurantData = null;
+		if (userCart[0].restaurantId) {
+			const rest = await db
+				.select()
+				.from(restaurant)
+				.where(eq(restaurant.id, userCart[0].restaurantId))
+				.limit(1);
+			restaurantData = rest[0] || null;
+		}
+
 		return {
 			cart: userCart[0],
-			restaurant: restaurantInfo,
+			restaurant: restaurantData,
 			items: items.map((i) => ({
 				...i.cartItem,
 				dish: i.dish,
@@ -686,20 +685,8 @@ export const appRouter = router({
 				.innerJoin(dish, eq(orderItem.dishId, dish.id))
 				.where(eq(orderItem.orderId, input.orderId));
 
-			// Get restaurant info
-			let restaurantInfo = null;
-			if (orderData[0].restaurantId) {
-				const restaurantData = await db
-					.select()
-					.from(restaurant)
-					.where(eq(restaurant.id, orderData[0].restaurantId))
-					.limit(1);
-				restaurantInfo = restaurantData[0] || null;
-			}
-
 			return {
 				...orderData[0],
-				restaurant: restaurantInfo,
 				items: items.map((i) => ({
 					...i.orderItem,
 					dish: i.dish,
@@ -958,44 +945,6 @@ export const appRouter = router({
 					)
 				);
 			return { success: true };
-		}),
-
-	updateAddress: protectedProcedure
-		.input(
-			z.object({
-				addressId: z.string(),
-				label: z.string().optional(),
-				fullAddress: z.string().optional(),
-				apartment: z.string().optional(),
-				landmark: z.string().optional(),
-				latitude: z.string().optional(),
-				longitude: z.string().optional(),
-				isDefault: z.boolean().optional(),
-			})
-		)
-		.mutation(async ({ ctx, input }) => {
-			const { addressId, ...updateData } = input;
-
-			// If setting as default, unset other defaults first
-			if (updateData.isDefault) {
-				await db
-					.update(address)
-					.set({ isDefault: false })
-					.where(eq(address.userId, ctx.session.user.id));
-			}
-
-			const updated = await db
-				.update(address)
-				.set(updateData)
-				.where(
-					and(
-						eq(address.id, addressId),
-						eq(address.userId, ctx.session.user.id)
-					)
-				)
-				.returning();
-
-			return updated[0];
 		}),
 
 	// ============== SEARCH ==============
@@ -1439,82 +1388,72 @@ export const appRouter = router({
 				},
 			};
 		}),
+
 	// ============== AI CHAT ==============
 	chatWithAI: protectedProcedure
 		.input(z.object({ message: z.string() }))
 		.mutation(async ({ ctx, input }) => {
-			const apiKey = process.env.GEMINI_API_KEY;
-			if (!apiKey) {
-				// Fallback response if no API key is set
-				return { message: "I'm sorry, I can't connect to my brain right now. Please check if the GEMINI_API_KEY is set." };
-			}
-
-			// Fetch context data
-			const [userProfile, orders, userCart] = await Promise.all([
-				db.select().from(user).where(eq(user.id, ctx.session.user.id)).limit(1),
-				db.select().from(order).where(eq(order.userId, ctx.session.user.id)).orderBy(desc(order.createdAt)).limit(5),
-				db.select().from(cart).where(eq(cart.userId, ctx.session.user.id)).limit(1),
-			]);
-
-			// Get cart items if cart exists
-			let cartItemsList: any[] = [];
-			if (userCart.length > 0) {
-				cartItemsList = await db
-					.select({
-						quantity: cartItem.quantity,
-						dishName: dish.name,
-						price: dish.price
-					})
-					.from(cartItem)
-					.innerJoin(dish, eq(cartItem.dishId, dish.id))
-					.where(eq(cartItem.cartId, userCart[0].id));
-			}
-
-			const genAI = new GoogleGenerativeAI(apiKey);
-			const model = genAI.getGenerativeModel({
-				model: "gemini-1.5-flash",
-				safetySettings: [
-					{
-						category: HarmCategory.HARM_CATEGORY_HARASSMENT,
-						threshold: HarmBlockThreshold.BLOCK_NONE,
-					},
-					{
-						category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
-						threshold: HarmBlockThreshold.BLOCK_NONE,
-					},
-					{
-						category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
-						threshold: HarmBlockThreshold.BLOCK_NONE,
-					},
-					{
-						category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
-						threshold: HarmBlockThreshold.BLOCK_NONE,
-					},
-				],
-			});
-
-			const contextPrompt = `
-				You are a helpful AI assistant for a food delivery app called Tomato.
-				User Name: ${userProfile[0]?.firstName || "User"}
-				
-				Recent Orders:
-				${orders.length > 0 ? orders.map(o => `- Order #${o.orderId} (${o.status}): $${o.totalAmount}`).join("\n") : "No recent orders"}
-				
-				Current Cart:
-				${cartItemsList.length > 0 ? cartItemsList.map(i => `- ${i.quantity}x ${i.dishName} ($${i.price})`).join("\n") : "Empty"}
-				
-				User Message: ${input.message}
-				
-				Provide a helpful, friendly, and concise response. If asking about orders, refer to the specific details above. Do not hallucinate orders that don't exist.
-			`;
-
 			try {
-				const result = await model.generateContent(contextPrompt);
-				const response = result.response;
-				return { message: response.text() };
-			} catch (error) {
-				console.error("Gemini API Error:", error);
-				return { message: "I'm having trouble thinking right now. Please try again later." };
+				const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+				if (!GEMINI_API_KEY) {
+					throw new Error("GEMINI_API_KEY not configured");
+				}
+
+				// Get user's context (recent orders, cart)
+				const userCart = await db
+					.select()
+					.from(cart)
+					.where(eq(cart.userId, ctx.session.user.id))
+					.limit(1);
+
+				const userOrders = await db
+					.select()
+					.from(order)
+					.where(eq(order.userId, ctx.session.user.id))
+					.orderBy(desc(order.createdAt))
+					.limit(3);
+
+				const contextInfo = `
+User context:
+- Cart items: ${userCart.length > 0 ? "Yes" : "None"}
+- Recent orders: ${userOrders.length} orders
+- User: ${ctx.session.user.name || "Guest"}
+`;
+
+				const response = await fetch(
+					`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${GEMINI_API_KEY}`,
+					{
+						method: "POST",
+						headers: {
+							"Content-Type": "application/json",
+						},
+						body: JSON.stringify({
+							contents: [
+								{
+									parts: [
+										{
+											text: `You are a helpful food delivery assistant for Tomato app. ${contextInfo}\n\nUser message: ${input.message}\n\nProvide a helpful, friendly response.`,
+										},
+									],
+								},
+							],
+						}),
+					}
+				);
+
+				if (!response.ok) {
+					throw new Error("Failed to get AI response");
+				}
+
+				const data = await response.json();
+				const aiMessage = data.candidates?.[0]?.content?.parts?.[0]?.text || "I'm having trouble thinking right now. Please try again later.";
+
+				return { message: aiMessage };
+			} catch (error: any) {
+				console.error("Chat error:", error);
+				return {
+					message: "I apologize, but I'm experiencing technical difficulties. Please try again in a moment.",
+				};
 			}
 		}),
 });

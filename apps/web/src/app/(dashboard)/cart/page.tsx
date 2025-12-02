@@ -216,7 +216,7 @@ export default function CartPage() {
 								</div>
 							</div>
 							
-							<Link href={"/checkout" as any}>
+							<Link href="/checkout">
 								<button className="w-full mt-6 bg-orange-500 text-white py-3 rounded-xl font-semibold hover:bg-orange-600 transition-colors flex items-center justify-center gap-2">
 									Proceed to Checkout
 									<ChevronRight size={18} />
@@ -238,7 +238,7 @@ export default function CartPage() {
 					<p className="text-gray-500 text-sm mb-6">
 						Looks like you haven't added anything to your cart yet
 					</p>
-					<Link href={"/food-order" as any}>
+					<Link href="/food-order">
 						<button className="bg-orange-500 text-white px-6 py-3 rounded-xl font-semibold hover:bg-orange-600 transition-colors">
 							Browse Menu
 						</button>

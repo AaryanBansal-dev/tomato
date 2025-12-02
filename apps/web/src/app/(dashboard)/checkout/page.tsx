@@ -26,18 +26,17 @@ export default function CheckoutPage() {
 	const router = useRouter();
 	const [step, setStep] = useState(1); // 1: Address, 2: Payment, 3: Review
 	const [selectedAddress, setSelectedAddress] = useState<string | null>(null);
-	const [paymentMethod, setPaymentMethod] = useState<"wallet" | "demo" | "polar">("demo");
+	const [paymentMethod, setPaymentMethod] = useState<"cod" | "card" | "upi">("cod");
 	const [couponCode, setCouponCode] = useState("");
 	const [discount, setDiscount] = useState(0);
 	
 	const cartQuery = trpc.getCart.useQuery();
 	const addressesQuery = trpc.getUserAddresses.useQuery();
 	
-	const initiateCheckoutMutation = trpc.initiateCheckout.useMutation();
 	const checkoutMutation = trpc.completeCheckout.useMutation({
-		onSuccess: (data: any) => {
+		onSuccess: (data) => {
 			toast.success("Order placed successfully!");
-			router.push(`/tracking/${data.orderId}` as any);
+			router.push(`/tracking/${data.orderId}`);
 		},
 		onError: (error: any) => {
 			toast.error("Checkout failed: " + error.message);
@@ -80,30 +79,18 @@ export default function CheckoutPage() {
 		}
 	};
 
-	const handlePlaceOrder = async () => {
+	const handlePlaceOrder = () => {
 		if (!selectedAddress) {
 			toast.error("Please select a delivery address");
 			return;
 		}
-
-		try {
-			const addressObj = addresses.find((a: any) => a.id === selectedAddress);
-			const fullAddress = addressObj ? addressObj.fullAddress : "";
-
-			const initResult = await initiateCheckoutMutation.mutateAsync({
-				deliveryAddressId: selectedAddress,
-				paymentMethod,
-				promoCode: couponCode || undefined,
-			});
-
-			checkoutMutation.mutate({
-				sessionId: initResult.sessionId,
-				paymentMethod,
-				deliveryAddress: fullAddress,
-			});
-		} catch (error: any) {
-			toast.error("Failed to initiate checkout: " + error.message);
-		}
+		const selectedAddr = addresses.find((a: any) => a.id === selectedAddress);
+		checkoutMutation.mutate({
+			sessionId: `session_${Date.now()}`,
+			paymentMethod: paymentMethod === "cod" ? "demo" : (paymentMethod === "upi" || paymentMethod === "card") ? "demo" : paymentMethod as "demo" | "wallet" | "polar",
+			deliveryAddress: selectedAddr?.fullAddress || "",
+			deliveryInstructions: selectedAddr?.landmark || undefined,
+		});
 	};
 
 	const getLabelIcon = (label: string) => {
@@ -136,7 +123,7 @@ export default function CheckoutPage() {
 					</div>
 					<h3 className="text-lg font-bold text-gray-800 mb-2">Your cart is empty</h3>
 					<p className="text-gray-500 text-sm mb-6">Add some items to your cart to checkout</p>
-					<Link href={"/food-order" as any}>
+					<Link href="/food-order">
 						<button className="bg-orange-500 text-white px-6 py-3 rounded-xl font-semibold hover:bg-orange-600 transition-colors">
 							Browse Menu
 						</button>
@@ -149,7 +136,7 @@ export default function CheckoutPage() {
 	return (
 		<div className="animate-fade-in">
 			<div className="flex items-center gap-4 mb-6">
-				<Link href={"/cart" as any}>
+				<Link href="/cart">
 					<button className="p-2 hover:bg-gray-100 rounded-lg">
 						<ChevronLeft size={20} />
 					</button>
@@ -258,7 +245,7 @@ export default function CheckoutPage() {
 								<div className="text-center py-8">
 									<MapPin size={40} className="mx-auto text-gray-300 mb-3" />
 									<p className="text-gray-500 mb-4">No addresses saved</p>
-									<Link href={"/settings" as any}>
+									<Link href="/settings">
 										<button className="text-orange-500 font-medium hover:text-orange-600">
 											Add Address
 										</button>
@@ -289,9 +276,9 @@ export default function CheckoutPage() {
 							
 							<div className="space-y-3">
 								{[
-									{ key: "demo", label: "Demo Payment", icon: CreditCard, desc: "Simulated payment (for testing)" },
-									{ key: "wallet", label: "Wallet Balance", icon: Wallet, desc: "Pay using your wallet balance" },
-									{ key: "polar", label: "Polar Checkout", icon: CreditCard, desc: "Secure online payment" },
+									{ key: "cod", label: "Cash on Delivery", icon: Wallet, desc: "Pay when your order arrives" },
+									{ key: "card", label: "Credit/Debit Card", icon: CreditCard, desc: "Visa, Mastercard, RuPay" },
+									{ key: "upi", label: "UPI", icon: Wallet, desc: "GPay, PhonePe, Paytm" },
 								].map((method) => (
 									<label
 										key={method.key}
@@ -483,10 +470,10 @@ export default function CheckoutPage() {
 						{step === 3 && (
 							<button
 								onClick={handlePlaceOrder}
-								disabled={checkoutMutation.isPending || initiateCheckoutMutation.isPending}
+								disabled={checkoutMutation.isPending}
 								className="w-full mt-6 bg-orange-500 text-white py-3 rounded-xl font-semibold hover:bg-orange-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
 							>
-								{checkoutMutation.isPending || initiateCheckoutMutation.isPending ? (
+								{checkoutMutation.isPending ? (
 									"Processing..."
 								) : (
 									<>

@@ -122,7 +122,7 @@ export default function DashboardLayout({
 			`}>
 				<div>
 					<div className="flex items-center justify-between mb-10 px-2">
-						<Link href={"/dashboard" as any} className="flex items-center gap-2">
+						<Link href="/dashboard" className="flex items-center gap-2">
 							<div className="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center text-white shadow-lg shadow-red-200">
 								<Utensils size={24} />
 							</div>
@@ -275,7 +275,7 @@ export default function DashboardLayout({
 					<div className="mb-8">
 						<div className="flex justify-between items-center mb-4">
 							<h3 className="text-xl font-bold text-gray-800">Cart Preview</h3>
-							<Link href={"/cart" as any} className="text-red-500 text-sm font-medium hover:underline">
+							<Link href="/cart" className="text-red-500 text-sm font-medium hover:underline">
 								View All
 							</Link>
 						</div>
@@ -304,7 +304,7 @@ export default function DashboardLayout({
 								</p>
 							)}
 							<Link
-								href={"/cart" as any}
+								href="/cart"
 								className="block w-full bg-red-500 text-white text-center font-bold py-2.5 rounded-xl hover:bg-red-600 transition-colors mt-3"
 							>
 								View Cart (${cartQuery.data?.total?.toFixed(2) || "0.00"})
@@ -318,7 +318,7 @@ export default function DashboardLayout({
 					<h3 className="text-xl font-bold text-gray-800 mb-4">Quick Actions</h3>
 					<div className="space-y-3">
 						<Link
-							href={"/food-order" as any}
+							href="/food-order"
 							className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors"
 						>
 							<div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
@@ -327,7 +327,7 @@ export default function DashboardLayout({
 							<span className="font-medium text-gray-700">Browse Menu</span>
 						</Link>
 						<Link
-							href={"/orders" as any}
+							href="/orders"
 							className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors"
 						>
 							<div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
@@ -336,7 +336,7 @@ export default function DashboardLayout({
 							<span className="font-medium text-gray-700">View Orders</span>
 						</Link>
 						<Link
-							href={"/favorites" as any}
+							href="/favorites"
 							className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors"
 						>
 							<div className="w-10 h-10 bg-pink-100 rounded-full flex items-center justify-center">

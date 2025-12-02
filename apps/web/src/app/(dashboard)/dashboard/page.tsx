@@ -110,7 +110,7 @@ export default function DashboardPage() {
 				<div className="flex justify-between items-center mb-4">
 					<h3 className="text-xl font-bold text-gray-800">Explore Category</h3>
 					<Link
-						href={"/food-order" as any}
+						href="/food-order"
 						className="text-red-500 text-sm font-bold hover:underline"
 					>
 						See All ({categoriesQuery.data?.length || 0})
@@ -163,7 +163,7 @@ export default function DashboardPage() {
 							<Flame size={24} className="text-orange-500" />
 							<h3 className="text-xl font-bold text-gray-800">Trending Now</h3>
 						</div>
-						<Link href={"/food-order" as any} className="text-red-500 text-sm font-bold hover:underline flex items-center gap-1">
+						<Link href="/food-order" className="text-red-500 text-sm font-bold hover:underline flex items-center gap-1">
 							View All <ChevronRight size={16} />
 						</Link>
 					</div>
@@ -217,7 +217,7 @@ export default function DashboardPage() {
 			<div className="mb-8">
 				<div className="flex justify-between items-center mb-4">
 					<h3 className="text-xl font-bold text-gray-800">Featured Restaurants</h3>
-					<Link href={"/food-order" as any} className="text-red-500 text-sm font-bold hover:underline">
+					<Link href="/food-order" className="text-red-500 text-sm font-bold hover:underline">
 						See All
 					</Link>
 				</div>
@@ -266,7 +266,7 @@ export default function DashboardPage() {
 			<div>
 				<div className="flex justify-between items-center mb-4">
 					<h3 className="text-xl font-bold text-gray-800">Popular Dishes</h3>
-					<Link href={"/food-order" as any} className="text-red-500 text-sm font-bold hover:underline">
+					<Link href="/food-order" className="text-red-500 text-sm font-bold hover:underline">
 						See All ({dishesQuery.data?.length || 0})
 					</Link>
 				</div>

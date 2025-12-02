@@ -24,7 +24,7 @@ export default function TrackingPage() {
 	const orderId = params.orderId as string;
 	const [currentTime, setCurrentTime] = useState(new Date());
 	
-	const orderQuery = trpc.getOrderDetails.useQuery({ orderId }, {
+	const orderQuery = trpc.getOrderById.useQuery({ orderId }, {
 		refetchInterval: 30000, // Refetch every 30 seconds
 	});
 	
@@ -36,7 +36,7 @@ export default function TrackingPage() {
 		return () => clearInterval(interval);
 	}, []);
 	
-	const order = orderQuery.data as any;
+	const order = orderQuery.data;
 	
 	const statusSteps = [
 		{ key: "pending", label: "Order Placed", icon: Package },
@@ -73,7 +73,7 @@ export default function TrackingPage() {
 					<p className="text-gray-500 text-sm mb-6">
 						We couldn't find an order with this ID
 					</p>
-					<Link href={"/orders" as any}>
+					<Link href="/orders">
 						<button className="bg-orange-500 text-white px-6 py-3 rounded-xl font-semibold hover:bg-orange-600 transition-colors">
 							View All Orders
 						</button>
@@ -88,7 +88,7 @@ export default function TrackingPage() {
 	return (
 		<div className="animate-fade-in">
 			<div className="flex items-center gap-4 mb-6">
-				<Link href={"/orders" as any}>
+				<Link href="/orders">
 					<button className="p-2 hover:bg-gray-100 rounded-lg">
 						<ArrowLeft size={20} />
 					</button>
@@ -222,11 +222,14 @@ export default function TrackingPage() {
 								<p className="text-green-700 text-sm">Live tracking coming soon</p>
 							</div>
 						</div>
-						{order.deliveryAddress && (
+						{order.address && (
 							<div className="mt-4 p-3 bg-gray-50 rounded-lg">
 								<p className="text-sm font-medium text-gray-800">Delivering to:</p>
 								<p className="text-sm text-gray-600">
-									{order.deliveryAddress}
+									{order.address.street}, {order.address.city}
+								</p>
+								<p className="text-xs text-gray-400">
+									{order.address.state} - {order.address.zipCode}
 								</p>
 							</div>
 						)}
