@@ -24,7 +24,7 @@ export default function TrackingPage() {
 	const orderId = params.orderId as string;
 	const [currentTime, setCurrentTime] = useState(new Date());
 	
-	const orderQuery = trpc.getOrderById.useQuery({ orderId }, {
+	const orderQuery = trpc.getOrderTracking.useQuery({ orderId }, {
 		refetchInterval: 30000, // Refetch every 30 seconds
 	});
 	
@@ -36,7 +36,8 @@ export default function TrackingPage() {
 		return () => clearInterval(interval);
 	}, []);
 	
-	const order = orderQuery.data;
+	const data = orderQuery.data;
+	const order = data?.order;
 	
 	const statusSteps = [
 		{ key: "pending", label: "Order Placed", icon: Package },
@@ -222,14 +223,11 @@ export default function TrackingPage() {
 								<p className="text-green-700 text-sm">Live tracking coming soon</p>
 							</div>
 						</div>
-						{order.address && (
+						{order.deliveryAddress && (
 							<div className="mt-4 p-3 bg-gray-50 rounded-lg">
 								<p className="text-sm font-medium text-gray-800">Delivering to:</p>
 								<p className="text-sm text-gray-600">
-									{order.address.street}, {order.address.city}
-								</p>
-								<p className="text-xs text-gray-400">
-									{order.address.state} - {order.address.zipCode}
+									{order.deliveryAddress}
 								</p>
 							</div>
 						)}
@@ -242,41 +240,41 @@ export default function TrackingPage() {
 						<h3 className="font-bold text-gray-800 mb-4">Order Details</h3>
 						
 						{/* Restaurant */}
-						{order.restaurant && (
-							<div className="flex items-center gap-3 pb-4 border-b border-gray-100">
-								<div className="w-12 h-12 rounded-xl bg-orange-100 flex items-center justify-center overflow-hidden relative">
-									{order.restaurant.image ? (
-										<Image
-											src={order.restaurant.image}
-											alt={order.restaurant.name}
-											fill
-											className="object-cover"
-										/>
-									) : (
-										<UtensilsCrossed size={24} className="text-orange-500" />
-									)}
-								</div>
-								<div>
-									<h4 className="font-semibold text-gray-800">{order.restaurant.name}</h4>
-									<p className="text-xs text-gray-500">{order.restaurant.address}</p>
-								</div>
+					{data?.restaurant && (
+						<div className="flex items-center gap-3 pb-4 border-b border-gray-100">
+							<div className="w-12 h-12 rounded-xl bg-orange-100 flex items-center justify-center overflow-hidden relative">
+								{data.restaurant.image ? (
+									<Image
+										src={data.restaurant.image}
+										alt={data.restaurant.name}
+										fill
+										className="object-cover"
+									/>
+								) : (
+									<UtensilsCrossed size={24} className="text-orange-500" />
+								)}
 							</div>
-						)}
+							<div>
+								<h4 className="font-semibold text-gray-800">{data.restaurant.name}</h4>
+								<p className="text-xs text-gray-500">{data.restaurant.address}</p>
+							</div>
+						</div>
+					)}
 						
 						{/* Items */}
 						<div className="py-4 border-b border-gray-100">
 							<h4 className="text-sm font-medium text-gray-600 mb-3">Items Ordered</h4>
 							<div className="space-y-2">
-								{order.items?.map((item: any) => (
-									<div key={item.id} className="flex justify-between text-sm">
-										<span className="text-gray-800">
-											{item.dish?.name} × {item.quantity}
-										</span>
-										<span className="text-gray-600">
-											₹{(parseFloat(item.price) * item.quantity).toFixed(0)}
-										</span>
-									</div>
-								))}
+								{data?.items?.map((item: any) => (
+							<div key={item.id} className="flex justify-between text-sm">
+								<span className="text-gray-800">
+									{item.dish?.name} × {item.quantity}
+								</span>
+								<span className="text-gray-600">
+									₹{(parseFloat(item.priceAtTime) * item.quantity).toFixed(0)}
+								</span>
+							</div>
+						))}
 							</div>
 						</div>
 						

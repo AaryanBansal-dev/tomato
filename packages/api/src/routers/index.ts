@@ -933,6 +933,44 @@ export const appRouter = router({
 			return newAddress[0];
 		}),
 
+	updateAddress: protectedProcedure
+		.input(
+			z.object({
+				addressId: z.string(),
+				label: z.string().optional(),
+				fullAddress: z.string().optional(),
+				apartment: z.string().optional(),
+				landmark: z.string().optional(),
+				latitude: z.string().optional(),
+				longitude: z.string().optional(),
+				isDefault: z.boolean().optional(),
+			})
+		)
+		.mutation(async ({ ctx, input }) => {
+			const { addressId, ...updateData } = input;
+
+			// If setting as default, unset other defaults
+			if (updateData.isDefault) {
+				await db
+					.update(address)
+					.set({ isDefault: false })
+					.where(eq(address.userId, ctx.session.user.id));
+			}
+
+			const updatedAddress = await db
+				.update(address)
+				.set(updateData)
+				.where(
+					and(
+						eq(address.id, addressId),
+						eq(address.userId, ctx.session.user.id)
+					)
+				)
+				.returning();
+
+			return updatedAddress[0];
+		}),
+
 	deleteAddress: protectedProcedure
 		.input(z.object({ addressId: z.string() }))
 		.mutation(async ({ ctx, input }) => {
