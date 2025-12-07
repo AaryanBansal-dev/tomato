@@ -43,7 +43,7 @@ bun run dev
 ```
 
 Open [http://localhost:3001](http://localhost:3001) in your browser to see your fullstack application.
-Use the Expo Go app to run the mobile application.
+You can use the Expo Go app to run the mobile application.
 
 
 
